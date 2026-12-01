@@ -103,11 +103,13 @@ def compute_offer_access(
 
     discount_consumed_at = parse_supabase_timestamptz(entitlement.get("discount_consumed_at"))
     discount_used = discount_consumed_at is not None
-    discount_available = not discount_used and current_time < standard_transition_at
+    # For free-only signups, the standard plan starts as soon as free access ends.
+    discount_eligible = free_access_expires_at < standard_transition_at
+    discount_available = discount_eligible and not discount_used and current_time < standard_transition_at
 
     base_response = {
         "offer_code": offer_code,
-        "eligible_for_2027_discount": True,
+        "eligible_for_2027_discount": discount_eligible,
         "discount_used": discount_used,
         "discount_available": discount_available,
     }
