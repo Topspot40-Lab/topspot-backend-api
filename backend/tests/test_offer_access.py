@@ -249,3 +249,23 @@ def test_blank_offer_code_raises_value_error():
             entitlement(offer_code=" "),
             now=dt("2026-12-31T00:00:00+00:00"),
         )
+
+
+def test_free_only_offer_grants_access_without_an_early_member_discount():
+    cutoff = dt("2027-07-01T05:00:00+00:00")
+    free_only = entitlement(
+        free_access_expires_at=cutoff,
+        grace_access_expires_at=cutoff,
+        standard_transition_at=cutoff,
+    )
+
+    active = compute_offer_access(free_only, now=cutoff - timedelta(microseconds=1))
+    assert active["is_subscribed"] is True
+    assert active["requires_checkout"] is False
+    assert active["eligible_for_2027_discount"] is False
+    assert active["discount_available"] is False
+
+    expired = compute_offer_access(free_only, now=cutoff)
+    assert expired["access_state"] == "expired"
+    assert expired["requires_checkout"] is True
+    assert expired["discount_available"] is False
