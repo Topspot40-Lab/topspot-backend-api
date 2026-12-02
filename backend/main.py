@@ -17,6 +17,7 @@ from backend.routers.supabase_auth import router as supabase_auth_router
 from backend.routers.resend_webhook import router as resend_webhook_router
 
 from backend.routers.feedback import feedback_router
+from backend.routers.campaign import router as campaign_router
 from backend.routers.artist_spotlight import router as artist_spotlight_router
 
 
@@ -107,5 +108,6 @@ app.include_router(stripe_router, prefix="/api")
 app.include_router(resend_webhook_router, prefix="/api")
 # Feedback/bug report logic endpoint
 app.include_router(feedback_router, prefix="/api")
+app.include_router(campaign_router, prefix="/api")
 app.include_router(supabase_collections.router)
 app.include_router(music_docuseries_router)
